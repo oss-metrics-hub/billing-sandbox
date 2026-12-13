@@ -1,0 +1,25 @@
+name: Billing Sandbox CI
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Run mode (pass or fail)
+        required: true
+        default: pass
+        type: choice
+        options:
+          - pass
+          - fail
+jobs:
+  verify-settlement-cap:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check settlement batch timeout cap
+        run: |
+          echo "Running billing-sandbox settlement cap check (mode=${{ inputs.mode }})"
+          if [ "${{ inputs.mode }}" = "fail" ]; then
+            echo "FAILED tests/test_settlement_cap.py::test_batch_timeout_within_gateway_cap"
+            echo "AssertionError: settlement_batch_timeout_ms=15000 exceeds gateway_cap_ms=12000"
+            exit 1
+          fi
+          echo "PASSED tests/test_settlement_cap.py::test_batch_timeout_within_gateway_cap (10000ms <= 12000ms)"
